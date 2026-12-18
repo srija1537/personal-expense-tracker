@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Expense Reports</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* REPORTS PAGE */
+
+        .reports-heading {
+            color: #173b8f;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #173b8f, #2864a5);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 350px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+        }
+
+        .summary-card h3 {
+            color: white;
+            margin-top: 0;
+        }
+
+        .summary-card h2 {
+            font-size: 30px;
+            margin-bottom: 0;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 25px;
+        }
+
+        .chart-card,
+        .table-card {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07);
+            min-width: 0;
+        }
+
+        .chart-card h3,
+        .table-card h3 {
+            color: #173b8f;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .chart-wrapper {
+            height: 300px;
+            position: relative;
+        }
+
+        .table-card {
+            margin-top: 25px;
+            overflow-x: auto;
+        }
+
+        .table-card table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-card th {
+            background: #173b8f;
+            color: white;
+            padding: 14px;
+            text-align: left;
+        }
+
+        .table-card td {
+            padding: 14px;
+            border-bottom: 1px solid #e5e8ef;
+        }
+
+        .table-card tr:nth-child(even) {
+            background: #f5f7fb;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 22px;
+            background: #f28c28;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .back-button:hover {
+            background: #df7615;
+        }
+
+        @media (max-width: 900px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .chart-wrapper {
+                height: 260px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <span class="brand-icon">₹</span>
+            <h2>Expense Tracker</h2>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+
+            <a href="/">Dashboard</a>
+
+            <a href="/add">Add Expense</a>
+
+            <a href="/expenses">Expenses</a>
+
+            <a href="/reports" class="active">Reports</a>
+
+            <a href="/budget">Budget</a>
+
+            
+        </nav>
+
+        
+
+        <div class="sidebar-bottom">
+            <small>Manage your money smartly!</small>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <h1 class="reports-heading">Expense Reports</h1>
+
+
+        <!-- TOTAL EXPENSES -->
+        <div class="summary-card">
+
+            <h3>Total Expenses</h3>
+
+            <h2>
+                ₹ {{ "%.2f"|format(total|float) }}
+            </h2>
+
+        </div>
+
+
+        <!-- CHARTS -->
+        <div class="chart-grid">
+
+            <!-- CATEGORY CHART -->
+            <div class="chart-card">
+
+                <h3>Category-wise Expenses</h3>
+
+                <div class="chart-wrapper">
+
+                    <canvas
+                        id="categoryChart"
+                        data-labels='{{ category_totals | map(attribute="category") | list | tojson }}'
+                        data-values='{{ category_totals | map(attribute="total") | list | tojson }}'>
+                    </canvas>
+
+                </div>
+
+                {% if not category_totals %}
+                    <p class="empty-message">
+                        No category data available.
+                    </p>
+                {% endif %}
+
+            </div>
+
+
+            <!-- MONTHLY CHART -->
+            <div class="chart-card">
+
+                <h3>Monthly Expenses</h3>
+
+                <div class="chart-wrapper">
+
+                    <canvas
+                        id="monthlyChart"
+                        data-labels='{{ monthly_totals | map(attribute="month") | list | tojson }}'
+                        data-values='{{ monthly_totals | map(attribute="total") | list | tojson }}'>
+                    </canvas>
+
+                </div>
+
+                {% if not monthly_totals %}
+                    <p class="empty-message">
+                        No monthly data available.
+                    </p>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- CATEGORY TABLE -->
+        <div class="table-card">
+
+            <h3>Category-wise Expense Details</h3>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th>Total Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in category_totals %}
+
+                    <tr>
+                        <td>{{ item['category'] }}</td>
+
+                        <td>
+                            ₹ {{ "%.2f"|format(item['total']|float) }}
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="2" class="empty-message">
+                            No expenses available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- MONTHLY TABLE -->
+        <div class="table-card">
+
+            <h3>Monthly Expense Details</h3>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Total Amount</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in monthly_totals %}
+
+                    <tr>
+                        <td>{{ item['month'] }}</td>
+
+                        <td>
+                            ₹ {{ "%.2f"|format(item['total']|float) }}
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="2" class="empty-message">
+                            No monthly records available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <a href="{{ url_for('home') }}" class="back-button">
+            Back to Dashboard
+        </a>
+
+    </main>
+
+</div>
+
+
+<!-- CHART JAVASCRIPT -->
+<script>
+
+(function () {
+
+    const categoryCanvas =
+        document.getElementById("categoryChart");
+
+    const monthlyCanvas =
+        document.getElementById("monthlyChart");
+
+    if (typeof Chart === "undefined") {
+        return;
+    }
+
+
+    // CATEGORY PIE CHART
+
+    const categoryLabels =
+        JSON.parse(categoryCanvas.dataset.labels);
+
+    const categoryValues =
+        JSON.parse(categoryCanvas.dataset.values);
+
+    if (categoryLabels.length > 0) {
+
+        new Chart(categoryCanvas, {
+
+            type: "pie",
+
+            data: {
+                labels: categoryLabels,
+
+                datasets: [{
+                    data: categoryValues,
+
+                    backgroundColor: [
+                        "#2864A5",
+                        "#E88CAE",
+                        "#F2C94C",
+                        "#F08C3E",
+                        "#65B891",
+                        "#8E7CC3"
+                    ]
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+
+        });
+
+    }
+
+
+    // MONTHLY BAR CHART
+
+    const monthlyLabels =
+        JSON.parse(monthlyCanvas.dataset.labels);
+
+    const monthlyValues =
+        JSON.parse(monthlyCanvas.dataset.values);
+
+    if (monthlyLabels.length > 0) {
+
+        new Chart(monthlyCanvas, {
+
+            type: "bar",
+
+            data: {
+                labels: monthlyLabels,
+
+                datasets: [{
+                    label: "Monthly Expenses",
+                    data: monthlyValues,
+                    backgroundColor: "#F08C3E",
+                    borderColor: "#E88CAE",
+                    borderWidth: 1
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+
+        });
+
+    }
+
+})();
+
+</script>
+
+</body>
+</html>

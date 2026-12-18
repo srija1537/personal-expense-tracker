@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Personal Expense Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            min-height: 100vh;
+        }
+
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            background: linear-gradient(
+                135deg,
+                #292D83,
+                #4146a8
+            );
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 450px;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Project Name */
+
+        .project-name {
+            color: #292D83;
+            font-size: 27px;
+            font-weight: bold;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .project-description {
+            color: #777777;
+            font-size: 14px;
+            line-height: 1.7;
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .project-divider {
+            width: 60px;
+            height: 4px;
+            background: #F08C3E;
+            border-radius: 5px;
+            margin: 0 auto 28px;
+        }
+
+        /* Login Heading */
+
+        .auth-card h1 {
+            color: #292D83;
+            font-size: 28px;
+            margin-bottom: 12px;
+        }
+
+        .auth-description {
+            color: #777777;
+            font-size: 14px;
+            margin-bottom: 28px;
+            line-height: 1.6;
+        }
+
+        .auth-card label {
+            display: block;
+            color: #292D83;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .auth-card input {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 22px;
+            border: 1px solid #dddddd;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            background: #ffffff;
+            transition: 0.3s;
+        }
+
+        .auth-card input:focus {
+            border-color: #F08C3E;
+            box-shadow: 0 0 5px rgba(240, 140, 62, 0.3);
+        }
+
+        /* Login Button */
+
+        .auth-button {
+            width: 100%;
+            padding: 14px;
+            background: #F08C3E;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .auth-button:hover {
+            background: #E2762D;
+        }
+
+        /* Registration Link */
+
+        .auth-link {
+            text-align: center;
+            margin-top: 25px;
+            color: #666666;
+            font-size: 14px;
+        }
+
+        .auth-link a {
+            color: #292D83;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .auth-link a:hover {
+            color: #F08C3E;
+            text-decoration: underline;
+        }
+
+        /* Flash Messages */
+
+        .success-message {
+            background: #e8f7ed;
+            color: #267342;
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        /* Mobile Responsive */
+
+        @media (max-width: 480px) {
+
+            .auth-card {
+                padding: 28px 22px;
+            }
+
+            .project-name {
+                font-size: 23px;
+            }
+
+            .auth-card h1 {
+                font-size: 25px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="auth-container">
+
+        <div class="auth-card">
+
+            <!-- Project Introduction -->
+
+            <h2 class="project-name">
+                Personal Expense Tracker
+            </h2>
+
+            <p class="project-description">
+                Manage your daily expenses with ease.
+                Track your spending, set monthly budgets,
+                and understand your financial habits through simple reports.
+            </p>
+
+            <div class="project-divider"></div>
+
+            <!-- Login Heading -->
+
+            <h1>Welcome Back</h1>
+
+            <p class="auth-description">
+                Login to continue to your dashboard.
+            </p>
+
+            <!-- Flash Messages -->
+
+            {% with messages = get_flashed_messages() %}
+
+                {% for message in messages %}
+
+                    <div class="success-message">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endwith %}
+
+            <!-- Login Form -->
+
+            <form action="/login" method="POST">
+
+                <label for="username">
+                    Username
+                </label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your username"
+                    required
+                >
+
+                <label for="password">
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                >
+
+                <button type="submit" class="auth-button">
+                    Login
+                </button>
+
+            </form>
+
+            <!-- Registration Link -->
+
+            <p class="auth-link">
+                Don't have an account?
+                <a href="/register">Create Account</a>
+            </p>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

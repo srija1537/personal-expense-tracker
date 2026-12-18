@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Expense | Expense Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <span class="brand-icon"></span>
+            <h2>Expense Tracker</h2>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="/">Dashboard</a>
+            <a href="/add">Add Expense</a>
+            <a href="/expenses" class="active"> Expenses</a>
+            <a href="/reports"> Reports</a>
+            <a href="/budget">Budget</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>Personal Finance</p>
+            <small>Manage your money smartly!</small>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Edit Expense</h1>
+                <p>Update your expense details easily.</p>
+            </div>
+        </div>
+
+        <!-- Edit Form -->
+        <div class="dashboard-panel expense-form-panel">
+
+            <div class="form-heading">
+                <div class="form-icon"></div>
+
+                <div>
+                    <h2>Update Expense Details</h2>
+                    <p class="panel-description">
+                        Make changes to your existing expense.
+                    </p>
+                </div>
+            </div>
+
+            <form action="/edit/{{ expense['id'] }}"
+                  method="POST"
+                  class="modern-form">
+
+                <label>Expense Name</label>
+
+                <input
+                    type="text"
+                    name="expense_name"
+                    value="{{ expense['expense_name'] }}"
+                    placeholder="Enter expense name"
+                    required
+                >
+
+                <label>Amount (₹)</label>
+
+                <input
+                    type="number"
+                    name="amount"
+                    value="{{ expense['amount'] }}"
+                    min="0.01"
+                    step="0.01"
+                    required
+                >
+
+                <label>Category</label>
+
+                <select name="category" required>
+
+                    <option value="">Select Category</option>
+
+                    <option value="Food"
+                    {% if expense['category'] == 'Food' %}selected{% endif %}>
+                         Food
+                    </option>
+
+                    <option value="Travel"
+                    {% if expense['category'] == 'Travel' %}selected{% endif %}>
+                         Travel
+                    </option>
+
+                    <option value="Shopping"
+                    {% if expense['category'] == 'Shopping' %}selected{% endif %}>
+                         Shopping
+                    </option>
+
+                    <option value="Education"
+                    {% if expense['category'] == 'Education' %}selected{% endif %}>
+                         Education
+                    </option>
+
+                    <option value="Medical"
+                    {% if expense['category'] == 'Medical' %}selected{% endif %}>
+                         Medical
+                    </option>
+
+                    <option value="Entertainment"
+                    {% if expense['category'] == 'Entertainment' %}selected{% endif %}>
+                        Entertainment
+                    </option>
+
+                    <option value="Other"
+                    {% if expense['category'] == 'Other' %}selected{% endif %}>
+                         Other
+                    </option>
+
+                </select>
+
+                <label>Expense Date</label>
+
+                <input
+                    type="date"
+                    name="expense_date"
+                    value="{{ expense['expense_date'] }}"
+                    required
+                >
+
+                <button type="submit" class="save-expense-btn">
+                    ✓ Update Expense
+                </button>
+
+                <a href="/expenses" class="cancel-expense-btn">
+                    Cancel and Go Back
+                </a>
+
+            </form>
+
+        </div>
+
+        <footer class="dashboard-footer">
+            Personal Expense Tracker | Manage Your Money Smartly
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

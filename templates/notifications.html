@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notifications | Expense Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .notification-page-title {
+            color: #24558b;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .notification-subtitle {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        .notification-list {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .notification-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: #fff0f5;
+            border-left: 5px solid #e88cae;
+            border-radius: 10px;
+        }
+
+        .notification-content p {
+            color: #263b5e;
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .notification-content small {
+            color: #777;
+        }
+
+        .read-button {
+            background: #2864a5;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .read-button:hover {
+            background: #e5ad32;
+            color: #263b5e;
+        }
+
+        .read-label {
+            background: #fff0b8;
+            color: #725719;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .empty-notification {
+            text-align: center;
+            padding: 45px;
+            background: #fff9e8;
+            border-radius: 10px;
+            color: #263b5e;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #2864a5;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            color: #e88cae;
+        }
+
+        .success-message {
+            background: #e5f7ed;
+            color: #217346;
+            padding: 12px 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            .notification-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <span class="brand-icon">₹</span>
+            <h2>Expense Tracker</h2>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+
+            <a href="/">Dashboard</a>
+            <a href="/add">Add Expense</a>
+            <a href="/expenses">Expenses</a>
+            <a href="/reports">Reports</a>
+            <a href="/budget">Budget</a>
+
+            <a href="{{ url_for('notifications_page') }}"
+               class="active">Notifications</a>
+
+            <a href="/account-settings">Account settings</a>
+
+        </nav>
+
+        <form action="/logout" method="POST">
+            <button type="submit" class="logout-button">
+                Logout
+            </button>
+        </form>
+
+        <div class="sidebar-bottom">
+            <small>Manage your money smartly!</small>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <div>
+                <h1 class="notification-page-title">
+                    Notifications
+                </h1>
+
+                <p class="notification-subtitle">
+                    Your expense reminders and updates.
+                </p>
+            </div>
+
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="success-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="notification-list">
+
+            {% if notifications %}
+
+                {% for notification in notifications %}
+
+                    <div class="notification-card">
+
+                        <div class="notification-content">
+
+                            <p>{{ notification['message'] }}</p>
+
+                            <small>
+                                {{ notification['created_at'] }}
+                            </small>
+
+                        </div>
+
+                        {% if notification['is_read'] == 0 %}
+
+                            <form method="POST"
+                                  action="{{ url_for('mark_notification_read',
+                                  notification_id=notification['id']) }}">
+
+                                <button type="submit"
+                                        class="read-button">
+                                    Mark as Read
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <span class="read-label">
+                                Read
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-notification">
+
+                    <h3>No Notifications</h3>
+
+                    <p>You are all caught up!</p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <a href="/" class="back-link">
+            Back to Dashboard
+        </a>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Account Settings | Expense Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+
+        .settings-title {
+            color: #24558b;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .settings-subtitle {
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .settings-container {
+            max-width: 650px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .settings-heading {
+            color: #24558b;
+            font-size: 21px;
+            margin-bottom: 12px;
+        }
+
+        .settings-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .settings-label {
+            display: block;
+            font-weight: bold;
+            color: #263b5e;
+            margin-bottom: 9px;
+        }
+
+        .current-email {
+            background: #fff0f5;
+            border-left: 5px solid #e88cae;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            color: #263b5e;
+            word-break: break-word;
+        }
+
+        .settings-input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d5dce8;
+            border-radius: 8px;
+            margin-bottom: 22px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .settings-input:focus {
+            border-color: #2864a5;
+            box-shadow: 0 0 5px rgba(40,100,165,0.2);
+        }
+
+        .update-button {
+            background: #2864a5;
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .update-button:hover {
+            background: #e5ad32;
+            color: #263b5e;
+        }
+
+        .message {
+            background: #fff0b8;
+            color: #725719;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 22px;
+            color: #2864a5;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            color: #e88cae;
+        }
+
+        @media(max-width: 600px) {
+            .settings-container {
+                padding: 20px;
+            }
+
+            .update-button {
+                width: 100%;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <span class="brand-icon">₹</span>
+            <h2>Expense Tracker</h2>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+
+            <a href="/">Dashboard</a>
+
+            <a href="/add">Add Expense</a>
+
+            <a href="/expenses">Expenses</a>
+
+            <a href="/reports">Reports</a>
+
+            <a href="/budget">Budget</a>
+
+            <a href="{{ url_for('notifications_page') }}">
+                Notifications
+            </a>
+
+            <a href="/account-settings" class="active">
+                Account Settings
+            </a>
+
+        </nav>
+
+        <form action="/logout" method="POST">
+            <button type="submit" class="logout-button">
+                Logout
+            </button>
+        </form>
+
+        <div class="sidebar-bottom">
+            <small>Manage your money smartly!</small>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+
+            <div>
+                <h1 class="settings-title">
+                    Account Settings
+                </h1>
+
+                <p class="settings-subtitle">
+                    Manage your account information.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="settings-container">
+
+            <h2 class="settings-heading">
+                Change Email Address
+            </h2>
+
+            <p class="settings-description">
+                You can update your registered email address
+                whenever you need.
+            </p>
+
+            {% with messages = get_flashed_messages() %}
+
+                {% if messages %}
+
+                    {% for message in messages %}
+
+                        <div class="message">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+            <label class="settings-label">
+                Current Email Address
+            </label>
+
+            <div class="current-email">
+                {{ current_email }}
+            </div>
+
+            <form method="POST" action="/account-settings">
+
+                <label for="email" class="settings-label">
+                    New Email Address
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="settings-input"
+                    placeholder="Enter new email address"
+                    required
+                >
+
+                <button type="submit" class="update-button">
+                    Update Email Address
+                </button>
+
+            </form>
+
+            <a href="/" class="back-link">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

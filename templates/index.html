@@ -1,0 +1,579 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Personal Expense Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .summary-card {
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(30, 50, 90, 0.14);
+        }
+
+        .dashboard-panel {
+            transition: box-shadow 0.25s ease;
+        }
+
+        .dashboard-panel:hover {
+            box-shadow: 0 6px 18px rgba(30, 50, 90, 0.09);
+        }
+
+        .chart-track {
+            background: #e9edf5;
+        }
+
+        .chart-bar {
+            transition: width 0.5s ease;
+        }
+
+        .monthly-bar {
+            width: var(--bar-width, 0%);
+        }
+
+        .category-progress {
+            accent-color: #f28c28;
+        }
+
+        .transactions-panel tbody tr {
+            transition: background 0.2s ease;
+        }
+
+        .transactions-panel tbody tr:hover {
+            background: #f5f8ff;
+        }
+
+        .dashboard-panel h2 {
+            margin-top: 0;
+        }
+
+        .summary-card h2 {
+            margin-bottom: 8px;
+        }
+
+        .top-add-button {
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .top-add-button:hover {
+            transform: translateY(-2px);
+        }
+
+        .logout-button {
+            width: 100%;
+            padding: 12px 18px;
+            background-color: #dc2626;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            text-align: left;
+            margin-top: 15px;
+        }
+
+        .logout-button:hover {
+            background-color: #b91c1c;
+        }
+
+        .expense-summary-section h3 {
+            color: #292D83;
+            margin: 22px 0 12px;
+        }
+
+        .expense-total {
+            color: #F08C3E;
+            font-size: 18px;
+            margin-bottom: 15px;
+        }
+
+        .expense-summary-section hr {
+            border: 0;
+            border-top: 1px solid #e5e7eb;
+            margin: 25px 0;
+        }
+
+        .empty-expense {
+            color: #777;
+            padding: 12px 0;
+        }
+
+        @media (max-width: 500px) {
+            .summary-card {
+                padding: 20px;
+            }
+
+            .dashboard-panel {
+                padding: 20px;
+            }
+
+            .chart-row {
+                grid-template-columns: 65px minmax(0, 1fr) 55px;
+                gap: 7px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <span class="brand-icon">₹</span>
+            <h2>Expense Tracker</h2>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="/" class="active">Dashboard</a>
+            <a href="/add">Add Expense</a>
+            <a href="/expenses">Expenses</a>
+            <a href="/reports">Reports</a>
+            <a href="/budget">Budget</a>
+            <a href="{{ url_for('notifications_page') }}">
+    Notifications
+</a>
+            <a href="/account-settings">Account settings</a>
+        </nav>
+
+        <form action="/logout" method="POST">
+            <button type="submit" class="logout-button">
+                Logout
+            </button>
+        </form>
+
+        <div class="sidebar-bottom">
+            <small>Manage your money smartly!</small>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Top Header -->
+        <div class="topbar">
+
+            <div>
+                <h1>{{ session.get('username', 'User') }}</h1>
+
+                <p>
+                    Welcome back! Here's your financial overview.
+                </p>
+            </div>
+
+            <a href="/add" class="top-add-button">
+                + Add Expense
+            </a>
+
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <div class="success-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+    
+
+        <!-- Summary Cards -->
+        <section class="summary-grid">
+
+            <div class="summary-card blue-card">
+                <div class="card-icon">01</div>
+                <p>Total Expenses</p>
+                <h2>₹{{ "%.2f"|format(total_expenses) }}</h2>
+                <small>Overall spending</small>
+            </div>
+
+            <div class="summary-card orange-card">
+                <div class="card-icon">02</div>
+                <p>Monthly Expenses</p>
+                <h2>₹{{ "%.2f"|format(monthly_spent) }}</h2>
+                <small>Current month</small>
+            </div>
+
+            <div class="summary-card red-card">
+                <div class="card-icon">03</div>
+                <p>Monthly Budget</p>
+                <h2>₹{{ "%.2f"|format(budget_amount) }}</h2>
+                <small>Your spending limit</small>
+            </div>
+
+            <div class="summary-card navy-card">
+                <div class="card-icon">04</div>
+                <p>Remaining Budget</p>
+                <h2>₹{{ "%.2f"|format(remaining) }}</h2>
+                <small>Budget left this month</small>
+            </div>
+
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-grid">
+
+            <!-- Monthly Chart -->
+            <div class="dashboard-panel">
+
+                <h2>Monthly Spending</h2>
+
+                <p class="panel-description">
+                    Expense summary for the last six months
+                </p>
+
+                {% if monthly_totals %}
+
+                    {% for item in monthly_totals %}
+
+                    <div class="chart-row">
+
+                        <span class="chart-label">
+                            {{ item['month'] }}
+                        </span>
+
+                        <div class="chart-track">
+                            <div class="chart-bar monthly-bar"
+                                 style="--bar-width: {{ ((item['total'] / monthly_max * 100) if monthly_max > 0 else 0) }}%;">
+                            </div>
+                        </div>
+
+                        <span class="chart-amount">
+                            ₹{{ "%.0f"|format(item['total']) }}
+                        </span>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+                    <p>No monthly expense records available.</p>
+                {% endif %}
+
+            </div>
+
+            <!-- Category Chart -->
+            <div class="dashboard-panel">
+
+                <h2>Category-wise Spending</h2>
+
+                <p class="panel-description">
+                    Current month's expenses
+                </p>
+
+                {% if category_totals %}
+
+                    {% for item in category_totals %}
+
+                    <div class="category-row">
+
+                        <div class="category-info">
+                            <span>{{ item['category'] }}</span>
+
+                            <strong>
+                                ₹{{ "%.2f"|format(item['total']) }}
+                            </strong>
+                        </div>
+
+                        <progress
+                            class="category-progress"
+                            value="{{ (item['total'] / monthly_spent * 100) if monthly_spent > 0 else 0 }}"
+                            max="100">
+                        </progress>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+                    <p>No category records available.</p>
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <!-- Budget Overview -->
+        <section class="dashboard-panel budget-overview">
+
+            <div>
+                <h2>Budget Overview</h2>
+
+                <p class="panel-description">
+                    Your current monthly budget status
+                </p>
+            </div>
+
+            {% if budget_amount > 0 %}
+
+                <progress
+                    class="main-budget-progress"
+                    value="{{ (monthly_spent / budget_amount * 100) if (monthly_spent / budget_amount * 100) < 100 else 100 }}"
+                    max="100">
+                </progress>
+
+                <p>
+                    {{ "%.1f"|format(monthly_spent / budget_amount * 100) }}%
+                    of your monthly budget used
+                </p>
+
+                {% if remaining < 0 %}
+                    <p class="danger-text">
+                        Budget exceeded!
+                    </p>
+                {% else %}
+                    <p class="success-text">
+                        You are within your budget.
+                    </p>
+                {% endif %}
+
+            {% else %}
+
+                <p>Please set your monthly budget.</p>
+
+                <a href="/budget" class="top-add-button">
+                    Set Budget
+                </a>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Daily, Weekly and Monthly Expenses -->
+        <section class="dashboard-panel expense-summary-section">
+
+            <h2>Expense Summary</h2>
+
+            <p class="panel-description">
+                Track your daily, weekly and monthly spending.
+            </p>
+
+            <!-- Daily Expenses -->
+            <h3>Daily Expenses</h3>
+
+            <p class="expense-total">
+                Total Today:
+                <strong>
+                    ₹{{ "%.2f"|format(daily_total) }}
+                </strong>
+            </p>
+
+            {% if daily_expenses %}
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Expense Name</th>
+                            <th>Amount</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for expense in daily_expenses %}
+                        <tr>
+                            <td>{{ expense['expense_name'] }}</td>
+                            <td class="amount-cell">
+                                ₹{{ "%.2f"|format(expense['amount']) }}
+                            </td>
+                            <td>{{ expense['category'] }}</td>
+                            <td>{{ expense['expense_date'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+                <p class="empty-expense">
+                    No expenses recorded today.
+                </p>
+            {% endif %}
+
+            <hr>
+
+            <!-- Weekly Expenses -->
+            <h3>Weekly Expenses</h3>
+
+            <p class="expense-total">
+                Total This Week:
+                <strong>
+                    ₹{{ "%.2f"|format(weekly_total) }}
+                </strong>
+            </p>
+
+            {% if weekly_expenses %}
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Expense Name</th>
+                            <th>Amount</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for expense in weekly_expenses %}
+                        <tr>
+                            <td>{{ expense['expense_name'] }}</td>
+                            <td class="amount-cell">
+                                ₹{{ "%.2f"|format(expense['amount']) }}
+                            </td>
+                            <td>{{ expense['category'] }}</td>
+                            <td>{{ expense['expense_date'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+                <p class="empty-expense">
+                    No expenses recorded this week.
+                </p>
+            {% endif %}
+
+            <hr>
+
+            <!-- Monthly Expenses -->
+            <h3>Monthly Expenses</h3>
+
+            <p class="expense-total">
+                Total This Month:
+                <strong>
+                    ₹{{ "%.2f"|format(monthly_spent) }}
+                </strong>
+            </p>
+
+            {% if monthly_expenses %}
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Expense Name</th>
+                            <th>Amount</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for expense in monthly_expenses %}
+                        <tr>
+                            <td>{{ expense['expense_name'] }}</td>
+                            <td class="amount-cell">
+                                ₹{{ "%.2f"|format(expense['amount']) }}
+                            </td>
+                            <td>{{ expense['category'] }}</td>
+                            <td>{{ expense['expense_date'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+                <p class="empty-expense">
+                    No expenses recorded this month.
+                </p>
+            {% endif %}
+
+        </section>
+
+        <!-- Recent Transactions -->
+        <section class="dashboard-panel transactions-panel">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Recent Transactions</h2>
+
+                    <p class="panel-description">
+                        Your latest expense records
+                    </p>
+                </div>
+
+                <a href="/expenses" class="view-all">
+                    View All
+                </a>
+
+            </div>
+
+            {% if recent_expenses %}
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Expense Name</th>
+                            <th>Amount</th>
+                            <th>Category</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for expense in recent_expenses %}
+                        <tr>
+                            <td>{{ expense['expense_name'] }}</td>
+
+                            <td class="amount-cell">
+                                ₹{{ "%.2f"|format(expense['amount']) }}
+                            </td>
+
+                            <td>
+                                <span class="category-badge">
+                                    {{ expense['category'] }}
+                                </span>
+                            </td>
+
+                            <td>{{ expense['expense_date'] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+                <p>No expenses added yet.</p>
+            {% endif %}
+
+        </section>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+            Personal Expense Tracker |
+            Manage Your Money Smartly
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

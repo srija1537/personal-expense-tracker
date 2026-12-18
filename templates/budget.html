@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Monthly Budget | Expense Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <span class="brand-icon">₹</span>
+            <h2>Expense Tracker</h2>
+        </div>
+
+        <p class="menu-heading">MAIN MENU</p>
+
+        <nav class="sidebar-nav">
+            <a href="/">Dashboard</a>
+            <a href="/add">Add Expense</a>
+            <a href="/expenses">Expenses</a>
+            <a href="/reports">Reports</a>
+            <a href="/budget" class="active">Budget</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <p>Personal Finance</p>
+            <small>Manage your money smartly!</small>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Top Header -->
+        <div class="topbar">
+
+            <div>
+                <h1>Monthly Budget</h1>
+
+                <p>
+                    Plan your spending and manage your money wisely.
+                </p>
+
+                <p>
+                    Showing budget for <strong>{{ month_label }}</strong>
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Success Message -->
+        {% with messages = get_flashed_messages() %}
+
+            {% for message in messages %}
+
+                <div class="success-message">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        <!-- Budget Cards -->
+        <section class="budget-cards">
+
+            <div class="budget-info-card blue-card">
+
+                <span>01</span>
+
+                <p>Monthly Budget</p>
+
+                <h2>
+                    ₹{{ "%.2f"|format(budget_amount) }}
+                </h2>
+
+            </div>
+
+            <div class="budget-info-card orange-card">
+
+                <span>02</span>
+
+                <p>Total Expenses</p>
+
+                <h2>
+                    ₹{{ "%.2f"|format(spent) }}
+                </h2>
+
+            </div>
+
+            <div class="budget-info-card red-card">
+
+                <span>03</span>
+
+                <p>Remaining Budget</p>
+
+                <h2>
+                    ₹{{ "%.2f"|format(remaining) }}
+                </h2>
+
+            </div>
+
+        </section>
+
+        <!-- Set Budget -->
+        <section class="dashboard-panel budget-form-panel">
+
+            <h2>Set Your Monthly Budget</h2>
+
+            <p class="panel-description">
+                Select a month and enter your monthly spending limit.
+            </p>
+
+            <form action="/budget"
+                  method="POST"
+                  class="modern-form">
+
+                <!-- Select Month -->
+                <label for="budget_month">
+                    Select Month
+                </label>
+
+                <input
+                    type="month"
+                    name="month"
+                    id="budget_month"
+                    value="{{ selected_month }}"
+                    required
+                >
+
+                <!-- Budget Amount -->
+                <label for="amount">
+                    Enter Budget Amount (₹)
+                </label>
+
+                <input
+                    type="number"
+                    id="amount"
+                    name="amount"
+                    placeholder="Enter your monthly budget"
+                    min="1"
+                    step="0.01"
+                    required
+                >
+
+                <!-- Save Button -->
+                <button type="submit"
+                        class="save-expense-btn">
+
+                    Save Monthly Budget
+
+                </button>
+
+            </form>
+
+        </section>
+
+        <!-- Budget Usage -->
+        <section class="dashboard-panel budget-usage-panel">
+
+            <h2>Budget Usage</h2>
+
+            <p class="panel-description">
+                Track how much of your budget you have used.
+            </p>
+
+            {% if budget_amount > 0 %}
+
+                <div class="usage-details">
+
+                    <span>Budget Used</span>
+
+                    <strong>
+                        {{ "%.1f"|format(percentage) }}%
+                    </strong>
+
+                </div>
+
+                <progress
+                    class="main-budget-progress"
+                    value="{{ percentage if percentage < 100 else 100 }}"
+                    max="100">
+                </progress>
+
+                <div class="usage-details">
+
+                    <span>
+                        Spent: ₹{{ "%.2f"|format(spent) }}
+                    </span>
+
+                    <span>
+                        Budget: ₹{{ "%.2f"|format(budget_amount) }}
+                    </span>
+
+                </div>
+
+                {% if remaining < 0 %}
+
+                    <div class="budget-alert danger-alert">
+
+                        Budget Exceeded!
+                        You have crossed your monthly budget.
+
+                    </div>
+
+                {% else %}
+
+                    <div class="budget-alert success-alert">
+
+                        Great! You are within your monthly budget.
+
+                    </div>
+
+                {% endif %}
+
+            {% else %}
+
+                <div class="budget-alert warning-alert">
+
+                    Please set your monthly budget to see usage.
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <!-- Footer -->
+        <footer class="dashboard-footer">
+
+            Personal Expense Tracker |
+            Manage Your Money Smartly
+
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
