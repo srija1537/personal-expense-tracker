@@ -218,6 +218,46 @@ def check_all_users_daily_expenses():
 def setup_user_database():
 
     connection = get_db_connection()
+    # Users Table
+    connection.execute('''
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT NOT NULL UNIQUE,
+                email TEXT,
+                password_hash TEXT NOT NULL
+            )
+        ''')
+    # Expenses Table
+    connection.execute('''
+        CREATE TABLE IF NOT EXISTS expenses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            expense_name TEXT NOT NULL,
+            amount REAL NOT NULL,
+            category TEXT NOT NULL,
+           expense_date TEXT NOT NULL,
+user_id INTEGER
+        )
+    ''')
+    # Add user_id to existing expenses table if missing
+    columns = connection.execute(
+        "PRAGMA table_info(expenses)"
+    ).fetchall()
+
+    column_names = [column['name'] for column in columns]
+
+    if 'user_id' not in column_names:
+        connection.execute(
+            "ALTER TABLE expenses ADD COLUMN user_id INTEGER"
+        )
+
+    # Monthly Budgets Table
+    connection.execute('''
+        CREATE TABLE IF NOT EXISTS budgets (
+            month TEXT PRIMARY KEY,
+            amount REAL NOT NULL
+        )
+    ''')
+    
 
     connection.execute('''
         CREATE TABLE IF NOT EXISTS user_budgets (
@@ -1137,10 +1177,11 @@ def download_pdf():
     )
 print(app.url_map)
 
-#start flask application
-if __name__ == '__main__':
+# Initialize database when application starts
+setup_user_database()
 
-    setup_user_database()
+# Start Flask application locally
+if __name__ == '__main__':
 
     scheduler.start()
 
