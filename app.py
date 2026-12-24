@@ -1063,7 +1063,7 @@ scheduler.add_job(
     func=check_all_users_daily_expenses,
     trigger='cron',
     hour=15,
-    minute=25,
+    minute=45,
     id='daily_expense_check',
     replace_existing=True
 )
