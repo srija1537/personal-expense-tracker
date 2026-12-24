@@ -135,7 +135,7 @@ Personal Expense Tracker
         return False
 # Check Daily Expenses and Send Reminders
 def check_all_users_daily_expenses():
-
+    print("Daily reminder job started", flush=True)
     print("Daily reminder checking started:", datetime.now())
 
     # Get all registered users
