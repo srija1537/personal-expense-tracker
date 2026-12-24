@@ -41,6 +41,7 @@ def get_db_connection():
 def create_daily_notification(user_id):
 
     connection = get_db_connection()
+    print("Reminder database:", connection.execute("PRAGMA database_list").fetchall()[0]["file"], flush=True)
 
     try:
         today = date.today().strftime('%Y-%m-%d')
@@ -1066,7 +1067,7 @@ scheduler.add_job(
     func=check_all_users_daily_expenses,
     trigger='cron',
     hour=16,
-    minute=10,
+    minute=25,
     id='daily_expense_check',
     replace_existing=True
 )
