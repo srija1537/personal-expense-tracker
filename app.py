@@ -1062,8 +1062,8 @@ scheduler = BackgroundScheduler(
 scheduler.add_job(
     func=check_all_users_daily_expenses,
     trigger='cron',
-    hour=12,
-    minute=59,
+    hour=15,
+    minute=0,
     id='daily_expense_check',
     replace_existing=True
 )
@@ -1177,12 +1177,10 @@ def download_pdf():
     )
 print(app.url_map)
 
-# Initialize database when application starts
+# Initialize database  and start the reminder scheduler
 setup_user_database()
+scheduler.start()
 
 # Start Flask application locally
 if __name__ == '__main__':
-
-    scheduler.start()
-
     app.run(debug=True, use_reloader=False)
