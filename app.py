@@ -150,7 +150,7 @@ def check_all_users_daily_expenses():
         connection.close()
 
     today = date.today().strftime('%Y-%m-%d')
-
+    print("Users found:", len(users), flush=True)
     for user in users:
 
         user_id = user['id']
@@ -179,6 +179,9 @@ def check_all_users_daily_expenses():
         finally:
             connection.close()
 
+        print("Reminder date:", today, flush=True)
+        print("Expense found:", bool(expense),
+      "Reminder log found:", bool(reminder), flush=True)
         if not expense:
 
             # Create website notification
@@ -194,7 +197,7 @@ def check_all_users_daily_expenses():
                         user['email'],
                         user['username']
                     )
-
+                    print("Email sent:", email_sent, flush=True)
                 # Save email reminder log
                 connection = get_db_connection()
 
